@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function hasOnly(data, keys) {
+      return data.keys().hasOnly(keys);
+    }
+
+    function validateTransaction(data) {
+      return hasOnly(data, ['title', 'amount', 'category', 'date', 'note'])
+        && data.title is string
+        && data.title.size() > 0 && data.title.size() <= 120
+        && data.amount is number && data.amount >= 0
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 80
+        && data.date is timestamp
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500));
+    }
+
+    function validateCategory(data) {
+      return hasOnly(data, ['name', 'color', 'icon'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 50
+        && (!('color' in data) || data.color is string && data.color.size() <= 32)
+        && (!('icon' in data) || data.icon is string && data.icon.size() <= 32);
+    }
+
+    match /users/{userId} {
+      allow get, create, update, delete: if isOwner(userId);
+
+      match /transactions/{transactionId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validateTransaction(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /categories/{categoryId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validateCategory(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

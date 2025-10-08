@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "926189695263",
+    "project_id": "budget-buddy-b2c1a",
+    "storage_bucket": "budget-buddy-b2c1a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:926189695263:android:9ac39328479f6e796ec02a",
+        "android_client_info": {
+          "package_name": "com.example.budget_buddy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7IH0W_0Flz1G1XEqccNDkk5F25EY4L3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
