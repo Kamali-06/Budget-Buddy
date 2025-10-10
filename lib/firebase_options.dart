@@ -85,5 +85,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'budget-buddy-b2c1a.firebasestorage.app',
     measurementId: 'G-WHST09R6ZY',
   );
-
 }

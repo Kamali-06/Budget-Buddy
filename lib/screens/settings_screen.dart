@@ -16,7 +16,10 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  TimeOfDay _selectedTime = const TimeOfDay(hour: 21, minute: 0); // Default 9 PM
+  TimeOfDay _selectedTime = const TimeOfDay(
+    hour: 21,
+    minute: 0,
+  ); // Default 9 PM
 
   @override
   void initState() {
@@ -38,29 +41,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
       initialTime: _selectedTime,
       helpText: 'Select notification time',
     );
-    
+
     if (picked != null && mounted) {
       // Capture messenger before async operations
       // ignore: use_build_context_synchronously
       final messenger = ScaffoldMessenger.of(context);
-      
+
       setState(() {
         _selectedTime = picked;
       });
-      
+
       // Schedule the notification at selected time
       await NotificationService.instance.scheduleDailyAt(_selectedTime);
-      
+
       // Show confirmation
       if (mounted) {
-        final timeText = '${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}';
-        
+        final timeText =
+            '${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}';
+
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              'Daily summary scheduled for $timeText',
-            ),
-          ),
+          SnackBar(content: Text('Daily summary scheduled for $timeText')),
         );
       }
     }
@@ -104,9 +104,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: isDark 
-                      ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
-                      : [const Color(0xFF667eea), const Color(0xFF764ba2)],
+                    colors: isDark
+                        ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
+                        : [const Color(0xFF667eea), const Color(0xFF764ba2)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -212,22 +212,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         }
                       },
                       style: ButtonStyle(
-                        backgroundColor: MaterialStateProperty.resolveWith<Color?>(
-                          (states) {
-                            if (states.contains(MaterialState.selected)) {
+                        backgroundColor:
+                            MaterialStateProperty.resolveWith<Color?>((states) {
+                              if (states.contains(MaterialState.selected)) {
+                                return Theme.of(context).colorScheme.primary;
+                              }
+                              return null;
+                            }),
+                        foregroundColor:
+                            MaterialStateProperty.resolveWith<Color?>((states) {
+                              if (states.contains(MaterialState.selected)) {
+                                return Colors.white;
+                              }
                               return Theme.of(context).colorScheme.primary;
-                            }
-                            return null;
-                          },
-                        ),
-                        foregroundColor: MaterialStateProperty.resolveWith<Color?>(
-                          (states) {
-                            if (states.contains(MaterialState.selected)) {
-                              return Colors.white;
-                            }
-                            return Theme.of(context).colorScheme.primary;
-                          },
-                        ),
+                            }),
                       ),
                     ),
                   ],
@@ -250,7 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: () {
                         showDialog(
                           context: context,
-                          builder: (context) => ExportDialog(transactions: txns),
+                          builder: (context) =>
+                              ExportDialog(transactions: txns),
                         );
                       },
                     ),
@@ -270,12 +269,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       context: context,
                       icon: Icons.schedule_outlined,
                       title: 'Daily Expense Summary',
-                      subtitle: 'Daily spending report at ${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')} - Today\'s expenses & budget status 📊',
+                      subtitle:
+                          'Daily spending report at ${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')} - Today\'s expenses & budget status 📊',
                       onTap: () => _showTimePickerDialog(context),
                       trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -293,7 +298,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       context: context,
                       icon: Icons.calendar_view_week_outlined,
                       title: 'Weekly Expense Summary',
-                      subtitle: 'Every Sunday at 9:00 PM - 7 days spending analysis & weekly comparison 📈',
+                      subtitle:
+                          'Every Sunday at 9:00 PM - 7 days spending analysis & weekly comparison 📈',
                       onTap: () async {
                         await NotificationService.instance.scheduleWeeklyAt(
                           weekday: DateTime.sunday,
@@ -302,7 +308,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Weekly summary scheduled for every Sunday at 9:00 PM'),
+                              content: Text(
+                                'Weekly summary scheduled for every Sunday at 9:00 PM',
+                              ),
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -314,7 +322,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       context: context,
                       icon: Icons.calendar_month_outlined,
                       title: 'Monthly Expense Summary',
-                      subtitle: '1st of month at 9:00 PM - Complete monthly overview & category breakdown 📅',
+                      subtitle:
+                          '1st of month at 9:00 PM - Complete monthly overview & category breakdown 📅',
                       onTap: () async {
                         await NotificationService.instance.scheduleMonthlyAt(
                           day: 1,
@@ -323,7 +332,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Monthly summary scheduled for 1st of every month at 9:00 PM'),
+                              content: Text(
+                                'Monthly summary scheduled for 1st of every month at 9:00 PM',
+                              ),
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -420,11 +431,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 24,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            Icon(icon, size: 24, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -441,7 +448,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withOpacity(0.7),
                       fontSize: 14,
                     ),
                   ),

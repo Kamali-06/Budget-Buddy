@@ -36,12 +36,10 @@ Future<void> main() async {
     tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
   } catch (_) {}
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final auth = FirebaseAuth.instance;
   String userId = 'offline_user'; // Default fallback
-  
+
   try {
     if (auth.currentUser == null) {
       await auth.signInAnonymously();
@@ -59,21 +57,23 @@ Future<void> main() async {
 
   // Load theme preference before runApp
   final themeProvider = await ThemeProvider.init();
-  final transactionRepository =
-      FirestoreTransactionRepository(userId: userId);
+  final transactionRepository = FirestoreTransactionRepository(userId: userId);
 
   runApp(
     MultiProvider(
       providers: [
         Provider<TransactionRepository>.value(value: transactionRepository),
         ChangeNotifierProvider(
-          create: (_) => TransactionProvider(repository: transactionRepository)
-            ..bootstrap(),
+          create: (_) =>
+              TransactionProvider(repository: transactionRepository)
+                ..bootstrap(),
         ),
         // Provide an already-initialized ThemeProvider using .value to avoid disposal issues
         ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
         ChangeNotifierProvider(create: (_) => CategoryProvider()),
-        ChangeNotifierProvider(create: (_) => BudgetProvider()..loadFor(DateTime.now())),
+        ChangeNotifierProvider(
+          create: (_) => BudgetProvider()..loadFor(DateTime.now()),
+        ),
       ],
       child: const BudgetBuddyApp(),
     ),

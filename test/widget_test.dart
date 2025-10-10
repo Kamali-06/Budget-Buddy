@@ -8,6 +8,8 @@
 import 'package:budget_buddy/main.dart';
 import 'package:budget_buddy/models/transaction_model.dart';
 import 'package:budget_buddy/providers/theme_provider.dart';
+import 'package:budget_buddy/providers/budget_provider.dart';
+import 'package:budget_buddy/providers/category_provider.dart';
 import 'package:budget_buddy/providers/transaction_provider.dart';
 import 'package:budget_buddy/services/transaction_repository.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +44,9 @@ void main() {
             create: (_) =>
                 TransactionProvider(repository: repository)..bootstrap(),
           ),
+          // Extra providers used by HomeScreen in the real app
+          ChangeNotifierProvider(create: (_) => CategoryProvider()),
+          ChangeNotifierProvider(create: (_) => BudgetProvider()),
         ],
         child: const BudgetBuddyApp(),
       ),

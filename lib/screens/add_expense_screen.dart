@@ -20,7 +20,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final _amountCtrl = TextEditingController();
   String _category = defaultCategories.contains('Food')
       ? 'Food'
-      : (defaultCategories.firstWhere((c) => c != 'Income', orElse: () => defaultCategories.first));
+      : (defaultCategories.firstWhere(
+          (c) => c != 'Income',
+          orElse: () => defaultCategories.first,
+        ));
   DateTime _date = DateTime.now();
   final _noteCtrl = TextEditingController();
 
@@ -36,7 +39,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   Widget build(BuildContext context) {
     final categories = context.watch<CategoryProvider>().categories;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
@@ -71,9 +74,15 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: isDark 
-                        ? [const Color(0xFF0f3460), const Color(0xFF0e4b99)]  // Dark blue for dark theme
-                        : [const Color(0xFF667eea), const Color(0xFF764ba2)], // Purple for light theme
+                      colors: isDark
+                          ? [
+                              const Color(0xFF0f3460),
+                              const Color(0xFF0e4b99),
+                            ] // Dark blue for dark theme
+                          : [
+                              const Color(0xFF667eea),
+                              const Color(0xFF764ba2),
+                            ], // Purple for light theme
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -134,8 +143,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        validator: (v) =>
-                            v == null || v.trim().isEmpty ? 'Enter title' : null,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Enter title'
+                            : null,
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
@@ -153,7 +163,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         ),
                         validator: (v) {
                           final val = double.tryParse(v ?? '');
-                          if (val == null || val <= 0) return 'Enter valid amount';
+                          if (val == null || val <= 0) {
+                            return 'Enter valid amount';
+                          }
                           return null;
                         },
                       ),
@@ -173,7 +185,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                               ),
                             ),
                         ],
-                        onChanged: (v) => setState(() => _category = v ?? _category),
+                        onChanged: (v) =>
+                            setState(() => _category = v ?? _category),
                         decoration: InputDecoration(
                           labelText: 'Category',
                           prefixIcon: const Icon(Icons.category),
@@ -212,7 +225,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                             '${_date.day}/${_date.month}/${_date.year}',
                             style: const TextStyle(fontWeight: FontWeight.w500),
                           ),
-                          trailing: Icon(Icons.chevron_right, color: Colors.grey[600]),
+                          trailing: Icon(
+                            Icons.chevron_right,
+                            color: Colors.grey[600],
+                          ),
                           onTap: () async {
                             final picked = await showDatePicker(
                               context: context,
@@ -222,9 +238,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                               builder: (context, child) {
                                 return Theme(
                                   data: Theme.of(context).copyWith(
-                                    colorScheme: Theme.of(context).colorScheme.copyWith(
-                                      primary: const Color(0xFF667eea),
-                                    ),
+                                    colorScheme: Theme.of(context).colorScheme
+                                        .copyWith(
+                                          primary: const Color(0xFF667eea),
+                                        ),
                                   ),
                                   child: child!,
                                 );
@@ -268,95 +285,104 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: isDark 
-                          ? [const Color(0xFF0f3460), const Color(0xFF0e4b99)]
-                          : [const Color(0xFF667eea), const Color(0xFF764ba2)],
+                        colors: isDark
+                            ? [const Color(0xFF0f3460), const Color(0xFF0e4b99)]
+                            : [
+                                const Color(0xFF667eea),
+                                const Color(0xFF764ba2),
+                              ],
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: ElevatedButton(
-                onPressed: () async {
-                  if (!_formKey.currentState!.validate()) return;
-                  
-                  try {
-                    final amount = double.parse(_amountCtrl.text);
-                    // For manual entry: treat everything as expense (negative)
-                    // unless the user explicitly chooses the 'Income' category.
-                    final signedAmount = _category == 'Income' ? amount : -amount;
-                    
-                    // Show loading indicator
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (context) => const Center(
-                        child: CircularProgressIndicator(),
+                      onPressed: () async {
+                        if (!_formKey.currentState!.validate()) return;
+
+                        try {
+                          final amount = double.parse(_amountCtrl.text);
+                          // For manual entry: treat everything as expense (negative)
+                          // unless the user explicitly chooses the 'Income' category.
+                          final signedAmount = _category == 'Income'
+                              ? amount
+                              : -amount;
+
+                          // Show loading indicator
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (context) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+
+                          await context
+                              .read<TransactionProvider>()
+                              .addTransaction(
+                                title: _titleCtrl.text.trim(),
+                                amount: signedAmount,
+                                category: _category,
+                                date: _date,
+                                note: _noteCtrl.text.trim().isEmpty
+                                    ? null
+                                    : _noteCtrl.text.trim(),
+                              );
+
+                          if (!context.mounted) return;
+
+                          // Close loading dialog
+                          Navigator.of(context).pop();
+
+                          // Show success message
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Expense saved successfully!'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+
+                          // Navigate back to home
+                          Navigator.of(context).pop();
+                        } catch (e) {
+                          if (!context.mounted) return;
+
+                          // Close loading dialog if it's open
+                          Navigator.of(context).pop();
+
+                          // Show error message
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Error saving expense: ${e.toString()}',
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
-                    );
-                    
-                    await context.read<TransactionProvider>().addTransaction(
-                      title: _titleCtrl.text.trim(),
-                      amount: signedAmount,
-                      category: _category,
-                      date: _date,
-                      note: _noteCtrl.text.trim().isEmpty
-                          ? null
-                          : _noteCtrl.text.trim(),
-                    );
-                    
-                    if (!context.mounted) return;
-                    
-                    // Close loading dialog
-                    Navigator.of(context).pop();
-                    
-                    // Show success message
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Expense saved successfully!'),
-                        backgroundColor: Colors.green,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.save, color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            'Save Transaction',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                    );
-                    
-                    // Navigate back to home
-                    Navigator.of(context).pop();
-                  } catch (e) {
-                    if (!context.mounted) return;
-                    
-                    // Close loading dialog if it's open
-                    Navigator.of(context).pop();
-                    
-                    // Show error message
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Error saving expense: ${e.toString()}'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.save, color: Colors.white),
-                    SizedBox(width: 8),
-                    Text(
-                      'Save Transaction',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
                     ),
                   ),
                 ),

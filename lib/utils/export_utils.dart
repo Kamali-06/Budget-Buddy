@@ -16,18 +16,26 @@ class ExportUtils {
     DateTime? endDate,
   ) {
     if (startDate == null && endDate == null) return txns;
-    
+
     return txns.where((txn) {
       if (startDate != null && txn.date.isBefore(startDate)) return false;
-      if (endDate != null && txn.date.isAfter(endDate.add(const Duration(days: 1)))) return false;
+      if (endDate != null &&
+          txn.date.isAfter(endDate.add(const Duration(days: 1)))) {
+        return false;
+      }
       return true;
     }).toList();
   }
 
-  static String _generateFileName(DateTime? startDate, DateTime? endDate, String extension) {
+  static String _generateFileName(
+    DateTime? startDate,
+    DateTime? endDate,
+    String extension,
+  ) {
     final now = DateTime.now();
-    final dateStr = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-    
+    final dateStr =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+
     if (startDate != null && endDate != null) {
       final startStr = '${startDate.day}${startDate.month}${startDate.year}';
       final endStr = '${endDate.day}${endDate.month}${endDate.year}';
@@ -49,8 +57,12 @@ class ExportUtils {
     DateTime? endDate,
     String? customFileName,
   }) async {
-    final filteredTxns = filterTransactionsByDateRange(txns, startDate, endDate);
-    
+    final filteredTxns = filterTransactionsByDateRange(
+      txns,
+      startDate,
+      endDate,
+    );
+
     final rows = <List<dynamic>>[
       ['ID', 'Title', 'Amount', 'Category', 'Date', 'Note'],
     ];
@@ -66,8 +78,9 @@ class ExportUtils {
     }
     final csv = const ListToCsvConverter().convert(rows);
     final dir = await getTemporaryDirectory();
-    
-    final fileName = customFileName ?? _generateFileName(startDate, endDate, 'csv');
+
+    final fileName =
+        customFileName ?? _generateFileName(startDate, endDate, 'csv');
     final file = File('${dir.path}/$fileName');
     return file.writeAsString(csv);
   }
@@ -78,19 +91,30 @@ class ExportUtils {
     DateTime? endDate,
     String? customFileName,
   }) async {
-    final filteredTxns = filterTransactionsByDateRange(txns, startDate, endDate);
-    
-    final totalIncome = filteredTxns.where((t) => t.amount > 0).fold(0.0, (sum, t) => sum + t.amount);
-    final totalExpense = filteredTxns.where((t) => t.amount < 0).fold(0.0, (sum, t) => sum + (-t.amount));
+    final filteredTxns = filterTransactionsByDateRange(
+      txns,
+      startDate,
+      endDate,
+    );
+
+    final totalIncome = filteredTxns
+        .where((t) => t.amount > 0)
+        .fold(0.0, (sum, t) => sum + t.amount);
+    final totalExpense = filteredTxns
+        .where((t) => t.amount < 0)
+        .fold(0.0, (sum, t) => sum + (-t.amount));
     final netAmount = totalIncome - totalExpense;
 
     String dateRangeTitle = 'All Transactions';
     if (startDate != null && endDate != null) {
-      dateRangeTitle = 'Transactions from ${startDate.day}/${startDate.month}/${startDate.year} to ${endDate.day}/${endDate.month}/${endDate.year}';
+      dateRangeTitle =
+          'Transactions from ${startDate.day}/${startDate.month}/${startDate.year} to ${endDate.day}/${endDate.month}/${endDate.year}';
     } else if (startDate != null) {
-      dateRangeTitle = 'Transactions from ${startDate.day}/${startDate.month}/${startDate.year}';
+      dateRangeTitle =
+          'Transactions from ${startDate.day}/${startDate.month}/${startDate.year}';
     } else if (endDate != null) {
-      dateRangeTitle = 'Transactions until ${endDate.day}/${endDate.month}/${endDate.year}';
+      dateRangeTitle =
+          'Transactions until ${endDate.day}/${endDate.month}/${endDate.year}';
     }
 
     final pdf = pw.Document();
@@ -114,8 +138,10 @@ class ExportUtils {
           pw.SizedBox(height: 8),
           pw.Text('Total Income: ₹${totalIncome.toStringAsFixed(2)}'),
           pw.Text('Total Expenses: ₹${totalExpense.toStringAsFixed(2)}'),
-          pw.Text('Net Amount: ₹${netAmount.toStringAsFixed(2)}', 
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          pw.Text(
+            'Net Amount: ₹${netAmount.toStringAsFixed(2)}',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
           pw.SizedBox(height: 16),
           pw.Text(
             'Transaction Details',
@@ -144,17 +170,17 @@ class ExportUtils {
     );
     final bytes = await pdf.save();
     final dir = await getTemporaryDirectory();
-    
-    final fileName = customFileName ?? _generateFileName(startDate, endDate, 'pdf');
+
+    final fileName =
+        customFileName ?? _generateFileName(startDate, endDate, 'pdf');
     final file = File('${dir.path}/$fileName');
     return file.writeAsBytes(bytes);
   }
 
   static Future<void> shareFile(File file) async {
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile(file.path)],
-      subject: 'Budget Buddy Export',
-    ));
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], subject: 'Budget Buddy Export'),
+    );
   }
 
   static Future<void> printPdf(File file) async {
@@ -169,20 +195,21 @@ class ExportUtils {
         final permission = await Permission.storage.request();
         if (!permission.isGranted) {
           // Try with manage external storage permission for Android 11+
-          final managePermission = await Permission.manageExternalStorage.request();
+          final managePermission = await Permission.manageExternalStorage
+              .request();
           if (!managePermission.isGranted) {
             throw Exception('Storage permission denied');
           }
         }
       }
-      
+
       // Get the Downloads directory
       Directory? downloadsDir;
-      
+
       if (Platform.isAndroid) {
         // For Android, use Downloads directory
         downloadsDir = Directory('/storage/emulated/0/Download');
-        
+
         // Check if the standard Downloads directory exists
         if (!await downloadsDir.exists()) {
           // Fallback to app's external directory

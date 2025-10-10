@@ -13,8 +13,6 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
-  
-
 
   Future<void> init() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -25,35 +23,52 @@ class NotificationService {
     try {
       await ensurePermissions();
     } catch (e, st) {
-      developer.log('ensurePermissions failed: $e', name: 'NotificationService', stackTrace: st);
+      developer.log(
+        'ensurePermissions failed: $e',
+        name: 'NotificationService',
+        stackTrace: st,
+      );
     }
 
     // Android-specific: create channels and request exact alarm permission for reliable schedules
     try {
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidImpl != null) {
         // Create channels up-front (Android 8+)
-        await androidImpl.createNotificationChannel(const AndroidNotificationChannel(
-          'budget_buddy_daily_v2',
-          'Daily Expense Summary',
-          description: 'Daily spending summary notifications',
-          importance: Importance.max,
-        ));
-        await androidImpl.createNotificationChannel(const AndroidNotificationChannel(
-          'budget_buddy_weekly_v2',
-          'Weekly Expense Summary',
-          description: 'Weekly spending summary notifications',
-          importance: Importance.max,
-        ));
-        await androidImpl.createNotificationChannel(const AndroidNotificationChannel(
-          'budget_buddy_monthly_v2',
-          'Monthly Expense Summary',
-          description: 'Monthly spending summary notifications',
-          importance: Importance.max,
-        ));
+        await androidImpl.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'budget_buddy_daily_v2',
+            'Daily Expense Summary',
+            description: 'Daily spending summary notifications',
+            importance: Importance.max,
+          ),
+        );
+        await androidImpl.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'budget_buddy_weekly_v2',
+            'Weekly Expense Summary',
+            description: 'Weekly spending summary notifications',
+            importance: Importance.max,
+          ),
+        );
+        await androidImpl.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'budget_buddy_monthly_v2',
+            'Monthly Expense Summary',
+            description: 'Monthly spending summary notifications',
+            importance: Importance.max,
+          ),
+        );
       }
     } catch (e, st) {
-      developer.log('Android channel/exact alarm setup failed: $e', name: 'NotificationService', stackTrace: st);
+      developer.log(
+        'Android channel/exact alarm setup failed: $e',
+        name: 'NotificationService',
+        stackTrace: st,
+      );
     }
   }
 
@@ -67,7 +82,11 @@ class NotificationService {
       return result.isGranted;
     } catch (e, st) {
       // If the permission plugin isn't registered yet (hot reload), avoid crashing.
-      developer.log('Permission check failed (continuing): $e', name: 'NotificationService', stackTrace: st);
+      developer.log(
+        'Permission check failed (continuing): $e',
+        name: 'NotificationService',
+        stackTrace: st,
+      );
       return true; // Best-effort: attempt to show notification
     }
   }
@@ -105,7 +124,7 @@ class NotificationService {
     if (scheduled.isBefore(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
-  // Cancel previous daily schedule to prevent duplicates
+    // Cancel previous daily schedule to prevent duplicates
     await _plugin.cancel(1);
 
     try {
@@ -131,7 +150,11 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.time,
       );
     } catch (e, st) {
-      developer.log('Daily schedule alarmClock failed, retrying with exactAllowWhileIdle: $e', name: 'NotificationService', stackTrace: st);
+      developer.log(
+        'Daily schedule alarmClock failed, retrying with exactAllowWhileIdle: $e',
+        name: 'NotificationService',
+        stackTrace: st,
+      );
       await _plugin.zonedSchedule(
         1,
         '📊 Daily Expense Summary - ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
@@ -157,14 +180,20 @@ class NotificationService {
     // Debug: log pending notifications
     try {
       final pending = await _plugin.pendingNotificationRequests();
-      developer.log('Pending after DAILY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}', name: 'NotificationService');
+      developer.log(
+        'Pending after DAILY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}',
+        name: 'NotificationService',
+      );
     } catch (_) {}
 
     // Persist selected time so we can restore on startup
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('notif_daily_hour', time.hour);
     await prefs.setInt('notif_daily_minute', time.minute);
-    developer.log('Scheduled DAILY at ${time.hour}:${time.minute} (${scheduled.toString()})', name: 'NotificationService');
+    developer.log(
+      'Scheduled DAILY at ${time.hour}:${time.minute} (${scheduled.toString()})',
+      name: 'NotificationService',
+    );
   }
 
   Future<void> scheduleWeeklyAt({
@@ -211,7 +240,11 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       );
     } catch (e, st) {
-      developer.log('Weekly schedule alarmClock failed, retrying with exactAllowWhileIdle: $e', name: 'NotificationService', stackTrace: st);
+      developer.log(
+        'Weekly schedule alarmClock failed, retrying with exactAllowWhileIdle: $e',
+        name: 'NotificationService',
+        stackTrace: st,
+      );
       await _plugin.zonedSchedule(
         2,
         '📈 Weekly Expense Summary - Sunday ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
@@ -235,14 +268,20 @@ class NotificationService {
     }
     try {
       final pending = await _plugin.pendingNotificationRequests();
-      developer.log('Pending after WEEKLY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}', name: 'NotificationService');
+      developer.log(
+        'Pending after WEEKLY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}',
+        name: 'NotificationService',
+      );
     } catch (_) {}
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('notif_weekly_weekday', weekday);
     await prefs.setInt('notif_weekly_hour', time.hour);
     await prefs.setInt('notif_weekly_minute', time.minute);
-    developer.log('Scheduled WEEKLY weekday=$weekday at ${time.hour}:${time.minute} (${scheduled.toString()})', name: 'NotificationService');
+    developer.log(
+      'Scheduled WEEKLY weekday=$weekday at ${time.hour}:${time.minute} (${scheduled.toString()})',
+      name: 'NotificationService',
+    );
   }
 
   Future<void> scheduleMonthlyAt({
@@ -297,7 +336,11 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
       );
     } catch (e, st) {
-      developer.log('Monthly schedule alarmClock failed, retrying with exactAllowWhileIdle: $e', name: 'NotificationService', stackTrace: st);
+      developer.log(
+        'Monthly schedule alarmClock failed, retrying with exactAllowWhileIdle: $e',
+        name: 'NotificationService',
+        stackTrace: st,
+      );
       await _plugin.zonedSchedule(
         3,
         '📅 Monthly Expense Summary - 1st ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
@@ -321,14 +364,20 @@ class NotificationService {
     }
     try {
       final pending = await _plugin.pendingNotificationRequests();
-      developer.log('Pending after MONTHLY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}', name: 'NotificationService');
+      developer.log(
+        'Pending after MONTHLY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}',
+        name: 'NotificationService',
+      );
     } catch (_) {}
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('notif_monthly_day', day);
     await prefs.setInt('notif_monthly_hour', time.hour);
     await prefs.setInt('notif_monthly_minute', time.minute);
-    developer.log('Scheduled MONTHLY day=$day at ${time.hour}:${time.minute} (${scheduled.toString()})', name: 'NotificationService');
+    developer.log(
+      'Scheduled MONTHLY day=$day at ${time.hour}:${time.minute} (${scheduled.toString()})',
+      name: 'NotificationService',
+    );
   }
 
   Future<void> maybeScheduleDailyWeeklyMonthlySummary() async {
@@ -352,7 +401,10 @@ class NotificationService {
     final wh = prefs.getInt('notif_weekly_hour');
     final wm = prefs.getInt('notif_weekly_minute');
     if (wday != null && wh != null && wm != null) {
-      await scheduleWeeklyAt(weekday: wday, time: TimeOfDay(hour: wh, minute: wm));
+      await scheduleWeeklyAt(
+        weekday: wday,
+        time: TimeOfDay(hour: wh, minute: wm),
+      );
     }
 
     // Monthly
@@ -360,7 +412,10 @@ class NotificationService {
     final mh = prefs.getInt('notif_monthly_hour');
     final mm = prefs.getInt('notif_monthly_minute');
     if (md != null && mh != null && mm != null) {
-      await scheduleMonthlyAt(day: md, time: TimeOfDay(hour: mh, minute: mm));
+      await scheduleMonthlyAt(
+        day: md,
+        time: TimeOfDay(hour: mh, minute: mm),
+      );
     }
   }
 

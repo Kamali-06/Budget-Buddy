@@ -20,7 +20,10 @@ class BudgetPieChart extends StatelessWidget {
               PieChartSectionData(
                 color: Colors.primaries[i % Colors.primaries.length],
                 value: entries[i].value,
-                title: total == 0 || (entries[i].value / total) < 0.06 // hide labels for <6%
+                title:
+                    total == 0 ||
+                        (entries[i].value / total) <
+                            0.06 // hide labels for <6%
                     ? ''
                     : '${(entries[i].value / total * 100).toStringAsFixed(0)}%\n${entries[i].key}',
                 radius: 64,

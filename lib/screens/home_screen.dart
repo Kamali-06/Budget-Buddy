@@ -25,12 +25,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final selectedDay = DateTime(date.year, date.month, date.day);
-    
+
     if (selectedDay.isAtSameMomentAs(today)) {
       return 'Today\'s';
-    } else if (selectedDay.isAtSameMomentAs(today.subtract(const Duration(days: 1)))) {
+    } else if (selectedDay.isAtSameMomentAs(
+      today.subtract(const Duration(days: 1)),
+    )) {
       return 'Yesterday\'s';
-    } else if (selectedDay.isAtSameMomentAs(today.add(const Duration(days: 1)))) {
+    } else if (selectedDay.isAtSameMomentAs(
+      today.add(const Duration(days: 1)),
+    )) {
       return 'Tomorrow\'s';
     } else {
       return 'Selected Day\'s';
@@ -41,11 +45,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<TransactionProvider>();
     final budget = context.watch<BudgetProvider>();
-    
+
     // Show income and expenses for the selected date
     final selectedDateIncome = provider.incomeForDate(selectedDate);
     final selectedDateSpending = provider.expenseForDate(selectedDate);
-    
+
     final month = DateTime.now();
     final remaining = budget.remainingForMonth(month, provider.transactions);
     final total = budget.currentMonthBudget;
@@ -65,12 +69,16 @@ class _HomeScreenState extends State<HomeScreen> {
     // Filter transactions for the selected date
     final selectedDateTransactions = provider.transactions.where((txn) {
       final txnDate = DateTime(txn.date.year, txn.date.month, txn.date.day);
-      final selDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+      final selDate = DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+      );
       return txnDate.isAtSameMomentAs(selDate);
     }).toList();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(
@@ -89,9 +97,9 @@ class _HomeScreenState extends State<HomeScreen> {
             margin: const EdgeInsets.only(right: 16.0),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: isDark 
-                  ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
-                  : [const Color(0xFF667eea), const Color(0xFF764ba2)],
+                colors: isDark
+                    ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
+                    : [const Color(0xFF667eea), const Color(0xFF764ba2)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -105,7 +113,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             child: IconButton(
-              onPressed: () => Navigator.pushNamed(context, AddExpenseScreen.route),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AddExpenseScreen.route),
               icon: const Icon(Icons.add, color: Colors.white),
               tooltip: 'Add Expense',
               iconSize: 24,
@@ -115,7 +124,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 80), // Space for bottom navigation
+          padding: const EdgeInsets.only(
+            bottom: 80,
+          ), // Space for bottom navigation
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -160,174 +171,336 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: Icon(Icons.edit, color: _budgetColor()),
                                 tooltip: 'Set Budget',
                                 onPressed: () async {
-                                  final ctrl = TextEditingController(text: budget.currentMonthBudget == 0 ? '' : budget.currentMonthBudget.toStringAsFixed(2));
+                                  final ctrl = TextEditingController(
+                                    text: budget.currentMonthBudget == 0
+                                        ? ''
+                                        : budget.currentMonthBudget
+                                              .toStringAsFixed(2),
+                                  );
                                   final value = await showDialog<double>(
                                     context: context,
                                     barrierDismissible: false,
                                     builder: (ctx) {
+                                      final isDarkLocal =
+                                          Theme.of(ctx).brightness ==
+                                          Brightness.dark;
                                       return Dialog(
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                        ),
                                         elevation: 0,
                                         backgroundColor: Colors.transparent,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(24),
-                                          decoration: BoxDecoration(
-                                            color: Theme.of(context).colorScheme.surface,
-                                            borderRadius: BorderRadius.circular(20),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Theme.of(context).colorScheme.shadow.withOpacity(0.1),
-                                                blurRadius: 20,
-                                                offset: const Offset(0, 10),
-                                              ),
-                                            ],
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxHeight:
+                                                MediaQuery.of(ctx).size.height *
+                                                0.8,
+                                            maxWidth:
+                                                MediaQuery.of(ctx).size.width *
+                                                0.9,
                                           ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              // Header with gradient background
-                                              Container(
-                                                width: double.infinity,
-                                                padding: const EdgeInsets.all(20),
-                                                decoration: BoxDecoration(
-                                                  gradient: LinearGradient(
-                                                    colors: isDark 
-                                                      ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
-                                                      : [const Color(0xFF667eea), const Color(0xFF764ba2)],
-                                                    begin: Alignment.topLeft,
-                                                    end: Alignment.bottomRight,
-                                                  ),
-                                                  borderRadius: BorderRadius.circular(16),
+                                          child: Container(
+                                            padding: EdgeInsets.all(
+                                              MediaQuery.of(ctx).size.width <
+                                                      600
+                                                  ? 16
+                                                  : 24,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Theme.of(
+                                                ctx,
+                                              ).colorScheme.surface,
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Theme.of(ctx)
+                                                      .colorScheme
+                                                      .shadow
+                                                      .withOpacity(0.1),
+                                                  blurRadius: 20,
+                                                  offset: const Offset(0, 10),
                                                 ),
-                                                child: Column(
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.account_balance_wallet_outlined,
-                                                      color: Colors.white,
-                                                      size: 40,
-                                                    ),
-                                                    const SizedBox(height: 12),
-                                                    const Text(
-                                                      'Set Monthly Budget',
-                                                      style: TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 20,
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 8),
-                                                    Text(
-                                                      'Set your spending limit for ${month.month}/${month.year}',
-                                                      style: TextStyle(
-                                                        color: Colors.white.withOpacity(0.8),
-                                                        fontSize: 14,
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(height: 24),
-                                              
-                                              // Input field
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
-                                                  borderRadius: BorderRadius.circular(16),
-                                                  border: Border.all(
-                                                    color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
-                                                  ),
-                                                ),
-                                                child: TextField(
-                                                  controller: ctrl,
-                                                  autofocus: true,
-                                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                                  style: const TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                  decoration: InputDecoration(
-                                                    hintText: 'Enter amount (₹)',
-                                                    hintStyle: TextStyle(
-                                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                                                    ),
-                                                    border: InputBorder.none,
-                                                    contentPadding: const EdgeInsets.all(20),
-                                                    prefixIcon: Icon(
-                                                      Icons.currency_rupee,
-                                                      color: Theme.of(context).colorScheme.primary,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 24),
-                                              
-                                              // Buttons
-                                              Row(
+                                              ],
+                                            ),
+                                            child: SingleChildScrollView(
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Expanded(
-                                                    child: Container(
-                                                      decoration: BoxDecoration(
-                                                        border: Border.all(
-                                                          color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                                                  // Header
+                                                  Container(
+                                                    width: double.infinity,
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          16,
                                                         ),
-                                                        borderRadius: BorderRadius.circular(12),
+                                                    decoration: BoxDecoration(
+                                                      gradient: LinearGradient(
+                                                        colors: isDarkLocal
+                                                            ? [
+                                                                const Color(
+                                                                  0xFF8360c3,
+                                                                ),
+                                                                const Color(
+                                                                  0xFF2ebf91,
+                                                                ),
+                                                              ]
+                                                            : [
+                                                                const Color(
+                                                                  0xFF667eea,
+                                                                ),
+                                                                const Color(
+                                                                  0xFF764ba2,
+                                                                ),
+                                                              ],
+                                                        begin:
+                                                            Alignment.topLeft,
+                                                        end: Alignment
+                                                            .bottomRight,
                                                       ),
-                                                      child: TextButton(
-                                                        onPressed: () => Navigator.pop(ctx),
-                                                        child: Text(
-                                                          'Cancel',
-                                                          style: TextStyle(
-                                                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
-                                                            fontWeight: FontWeight.w600,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            16,
                                                           ),
+                                                    ),
+                                                    child: Column(
+                                                      children: [
+                                                        const Icon(
+                                                          Icons
+                                                              .account_balance_wallet_outlined,
+                                                          color: Colors.white,
+                                                          size: 32,
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 8,
+                                                        ),
+                                                        const Text(
+                                                          'Set Monthly Budget',
+                                                          style: TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 18,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 4,
+                                                        ),
+                                                        Text(
+                                                          'Set your spending limit for ${month.month}/${month.year}',
+                                                          style: TextStyle(
+                                                            color: Colors.white
+                                                                .withOpacity(
+                                                                  0.8,
+                                                                ),
+                                                            fontSize: 12,
+                                                          ),
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  SizedBox(
+                                                    height:
+                                                        MediaQuery.of(
+                                                              ctx,
+                                                            ).size.height <
+                                                            700
+                                                        ? 16
+                                                        : 24,
+                                                  ),
+                                                  // Input
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Theme.of(ctx)
+                                                          .colorScheme
+                                                          .surfaceVariant
+                                                          .withOpacity(0.3),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            16,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: Theme.of(ctx)
+                                                            .colorScheme
+                                                            .outline
+                                                            .withOpacity(0.2),
+                                                      ),
+                                                    ),
+                                                    child: TextField(
+                                                      controller: ctrl,
+                                                      autofocus: true,
+                                                      keyboardType:
+                                                          const TextInputType.numberWithOptions(
+                                                            decimal: true,
+                                                          ),
+                                                      style: const TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                      decoration: InputDecoration(
+                                                        hintText:
+                                                            'Enter amount (₹)',
+                                                        hintStyle: TextStyle(
+                                                          color: Theme.of(ctx)
+                                                              .colorScheme
+                                                              .onSurface
+                                                              .withOpacity(0.6),
+                                                        ),
+                                                        border:
+                                                            InputBorder.none,
+                                                        contentPadding:
+                                                            const EdgeInsets.all(
+                                                              16,
+                                                            ),
+                                                        prefixIcon: Icon(
+                                                          Icons.currency_rupee,
+                                                          color: Theme.of(
+                                                            ctx,
+                                                          ).colorScheme.primary,
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                  const SizedBox(width: 12),
-                                                  Expanded(
-                                                    child: Container(
-                                                      decoration: BoxDecoration(
-                                                        gradient: LinearGradient(
-                                                          colors: isDark 
-                                                            ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
-                                                            : [const Color(0xFF667eea), const Color(0xFF764ba2)],
-                                                        ),
-                                                        borderRadius: BorderRadius.circular(12),
-                                                      ),
-                                                      child: ElevatedButton(
-                                                        style: ElevatedButton.styleFrom(
-                                                          backgroundColor: Colors.transparent,
-                                                          shadowColor: Colors.transparent,
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius: BorderRadius.circular(12),
+                                                  SizedBox(
+                                                    height:
+                                                        MediaQuery.of(
+                                                              ctx,
+                                                            ).size.height <
+                                                            700
+                                                        ? 16
+                                                        : 24,
+                                                  ),
+                                                  // Buttons
+                                                  Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: Container(
+                                                          decoration: BoxDecoration(
+                                                            border: Border.all(
+                                                              color:
+                                                                  Theme.of(ctx)
+                                                                      .colorScheme
+                                                                      .outline
+                                                                      .withOpacity(
+                                                                        0.3,
+                                                                      ),
+                                                            ),
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
                                                           ),
-                                                        ),
-                                                        onPressed: () {
-                                                          final v = double.tryParse(ctrl.text.trim());
-                                                          if (v == null || v < 0) {
-                                                            Navigator.pop(ctx);
-                                                            return;
-                                                          }
-                                                          Navigator.pop(ctx, v);
-                                                        },
-                                                        child: const Padding(
-                                                          padding: EdgeInsets.symmetric(vertical: 12),
-                                                          child: Text(
-                                                            'Set Budget',
-                                                            style: TextStyle(
-                                                              color: Colors.white,
-                                                              fontWeight: FontWeight.bold,
+                                                          child: TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  ctx,
+                                                                ),
+                                                            child: Text(
+                                                              'Cancel',
+                                                              style: TextStyle(
+                                                                color: Theme.of(ctx)
+                                                                    .colorScheme
+                                                                    .onSurface
+                                                                    .withOpacity(0.7),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                              ),
                                                             ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
+                                                      const SizedBox(width: 12),
+                                                      Expanded(
+                                                        child: Container(
+                                                          decoration: BoxDecoration(
+                                                            gradient: LinearGradient(
+                                                              colors:
+                                                                  isDarkLocal
+                                                                  ? [
+                                                                      const Color(
+                                                                        0xFF8360c3,
+                                                                      ),
+                                                                      const Color(
+                                                                        0xFF2ebf91,
+                                                                      ),
+                                                                    ]
+                                                                  : [
+                                                                      const Color(
+                                                                        0xFF667eea,
+                                                                      ),
+                                                                      const Color(
+                                                                        0xFF764ba2,
+                                                                      ),
+                                                                    ],
+                                                            ),
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
+                                                          ),
+                                                          child: ElevatedButton(
+                                                            style: ElevatedButton.styleFrom(
+                                                              backgroundColor:
+                                                                  Colors
+                                                                      .transparent,
+                                                              shadowColor: Colors
+                                                                  .transparent,
+                                                              shape: RoundedRectangleBorder(
+                                                                borderRadius:
+                                                                    BorderRadius.circular(
+                                                                      12,
+                                                                    ),
+                                                              ),
+                                                            ),
+                                                            onPressed: () {
+                                                              final v =
+                                                                  double.tryParse(
+                                                                    ctrl.text
+                                                                        .trim(),
+                                                                  );
+                                                              if (v == null ||
+                                                                  v < 0) {
+                                                                Navigator.pop(
+                                                                  ctx,
+                                                                );
+                                                                return;
+                                                              }
+                                                              Navigator.pop(
+                                                                ctx,
+                                                                v,
+                                                              );
+                                                            },
+                                                            child: const Padding(
+                                                              padding:
+                                                                  EdgeInsets.symmetric(
+                                                                    vertical:
+                                                                        12,
+                                                                  ),
+                                                              child: Text(
+                                                                'Set Budget',
+                                                                style: TextStyle(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
                                                 ],
                                               ),
-                                            ],
+                                            ),
                                           ),
                                         ),
                                       );
@@ -352,7 +525,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     'Spent',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface.withOpacity(0.7),
                                     ),
                                   ),
                                   Text(
@@ -374,7 +549,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     'Remaining',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface.withOpacity(0.7),
                                     ),
                                   ),
                                   Text(
@@ -382,7 +559,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     style: TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
-                                      color: remaining < 0 ? Colors.red : Colors.green,
+                                      color: remaining < 0
+                                          ? Colors.red
+                                          : Colors.green,
                                     ),
                                   ),
                                 ],
@@ -397,8 +576,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: LinearProgressIndicator(
                               value: pctUsed,
                               minHeight: 8,
-                              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
-                              valueColor: AlwaysStoppedAnimation<Color>(_budgetColor()),
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.surfaceVariant,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                _budgetColor(),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -406,20 +589,32 @@ class _HomeScreenState extends State<HomeScreen> {
                             '${(pctUsed * 100).toStringAsFixed(1)}% of budget used',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.7),
                             ),
                           ),
                         ] else
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.2)),
+                              border: Border.all(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primary.withOpacity(0.2),
+                              ),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.info_outline, color: Theme.of(context).colorScheme.primary, size: 20),
+                                Icon(
+                                  Icons.info_outline,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
@@ -427,7 +622,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                     ),
                                   ),
                                 ),
@@ -445,18 +642,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: isDark 
-                        ? [const Color(0xFF1e3c72), const Color(0xFF2a5298)]  // Dark blue gradient for dark theme
-                        : [const Color(0xFFf093fb), const Color(0xFFf5576c)], // Pink gradient for light theme
+                      colors: isDark
+                          ? [
+                              const Color(0xFF1e3c72),
+                              const Color(0xFF2a5298),
+                            ] // Dark blue gradient for dark theme
+                          : [
+                              const Color(0xFFf093fb),
+                              const Color(0xFFf5576c),
+                            ], // Pink gradient for light theme
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: isDark 
-                          ? const Color(0xFF2a5298).withOpacity(0.3)
-                          : const Color(0xFFf5576c).withOpacity(0.3),
+                        color: isDark
+                            ? const Color(0xFF2a5298).withOpacity(0.3)
+                            : const Color(0xFFf5576c).withOpacity(0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 6),
                       ),
@@ -477,10 +680,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: IconButton(
                                 onPressed: () {
                                   setState(() {
-                                    selectedDate = selectedDate.subtract(const Duration(days: 1));
+                                    selectedDate = selectedDate.subtract(
+                                      const Duration(days: 1),
+                                    );
                                   });
                                 },
-                                icon: const Icon(Icons.chevron_left, color: Colors.white),
+                                icon: const Icon(
+                                  Icons.chevron_left,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                             Expanded(
@@ -493,22 +701,33 @@ class _HomeScreenState extends State<HomeScreen> {
                                     lastDate: DateTime(2030),
                                     builder: (context, child) {
                                       return Theme(
-                                        data: isDark ? Theme.of(context).copyWith(
-                                          colorScheme: const ColorScheme.dark(
-                                            primary: Color(0xFF2a5298),
-                                            onPrimary: Colors.white,
-                                            surface: Color(0xFF1e3c72),
-                                            onSurface: Colors.white,
-                                          ),
-                                          dialogBackgroundColor: const Color(0xFF122c5a),
-                                        ) : Theme.of(context).copyWith(
-                                          colorScheme: const ColorScheme.light(
-                                            primary: Color(0xFFf5576c),
-                                            onPrimary: Colors.white,
-                                            surface: Colors.white,
-                                            onSurface: Colors.black,
-                                          ),
-                                        ),
+                                        data: isDark
+                                            ? Theme.of(context).copyWith(
+                                                colorScheme:
+                                                    const ColorScheme.dark(
+                                                      primary: Color(
+                                                        0xFF2a5298,
+                                                      ),
+                                                      onPrimary: Colors.white,
+                                                      surface: Color(
+                                                        0xFF1e3c72,
+                                                      ),
+                                                      onSurface: Colors.white,
+                                                    ),
+                                                dialogBackgroundColor:
+                                                    const Color(0xFF122c5a),
+                                              )
+                                            : Theme.of(context).copyWith(
+                                                colorScheme:
+                                                    const ColorScheme.light(
+                                                      primary: Color(
+                                                        0xFFf5576c,
+                                                      ),
+                                                      onPrimary: Colors.white,
+                                                      surface: Colors.white,
+                                                      onSurface: Colors.black,
+                                                    ),
+                                              ),
                                         child: child!,
                                       );
                                     },
@@ -531,7 +750,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     const SizedBox(height: 4),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: Colors.white.withOpacity(0.2),
                                         borderRadius: BorderRadius.circular(8),
@@ -557,10 +779,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: IconButton(
                                 onPressed: () {
                                   setState(() {
-                                    selectedDate = selectedDate.add(const Duration(days: 1));
+                                    selectedDate = selectedDate.add(
+                                      const Duration(days: 1),
+                                    );
                                   });
                                 },
-                                icon: const Icon(Icons.chevron_right, color: Colors.white),
+                                icon: const Icon(
+                                  Icons.chevron_right,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ],
@@ -577,7 +804,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 child: Column(
                                   children: [
-                                    const Icon(Icons.trending_up, color: Colors.white, size: 28),
+                                    const Icon(
+                                      Icons.trending_up,
+                                      color: Colors.white,
+                                      size: 28,
+                                    ),
                                     const SizedBox(height: 8),
                                     const Text(
                                       'Income',
@@ -610,7 +841,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 child: Column(
                                   children: [
-                                    const Icon(Icons.trending_down, color: Colors.white, size: 28),
+                                    const Icon(
+                                      Icons.trending_down,
+                                      color: Colors.white,
+                                      size: 28,
+                                    ),
                                     const SizedBox(height: 8),
                                     const Text(
                                       'Expense',
@@ -661,11 +896,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.outline.withOpacity(0.1),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Theme.of(context).colorScheme.shadow.withOpacity(0.05),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.shadow.withOpacity(0.05),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -678,8 +917,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: isDark
-                                  ? [Colors.blue.shade800.withOpacity(0.3), Colors.purple.shade800.withOpacity(0.3)]
-                                  : [Colors.blue.shade100, Colors.purple.shade100],
+                                    ? [
+                                        Colors.blue.shade800.withOpacity(0.3),
+                                        Colors.purple.shade800.withOpacity(0.3),
+                                      ]
+                                    : [
+                                        Colors.blue.shade100,
+                                        Colors.purple.shade100,
+                                      ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -705,7 +950,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             'No expenses for ${_getDateLabel(selectedDate).toLowerCase()}',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.7),
                             ),
                           ),
                         ],
@@ -721,8 +968,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           margin: const EdgeInsets.only(bottom: 12),
                           child: ExpenseTile(
                             txn: selectedDateTransactions[i],
-                            onDelete: () =>
-                                provider.removeTransaction(selectedDateTransactions[i].id),
+                            onDelete: () => provider.removeTransaction(
+                              selectedDateTransactions[i].id,
+                            ),
                           ),
                         ),
                       ),
@@ -762,8 +1010,11 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           backgroundColor: Colors.transparent,
           elevation: 0,
-          indicatorColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide, // Hide labels to make it smaller
+          indicatorColor: Theme.of(
+            context,
+          ).colorScheme.primary.withOpacity(0.2),
+          labelBehavior: NavigationDestinationLabelBehavior
+              .alwaysHide, // Hide labels to make it smaller
           destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined, size: 22), // Smaller icons

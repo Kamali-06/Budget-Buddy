@@ -45,9 +45,8 @@ class FirestoreTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> update(TransactionModel transaction) async {
-    await _collection.doc(transaction.id).set(
-      transaction.toMap(),
-      SetOptions(merge: true),
-    );
+    await _collection
+        .doc(transaction.id)
+        .set(transaction.toMap(), SetOptions(merge: true));
   }
 }

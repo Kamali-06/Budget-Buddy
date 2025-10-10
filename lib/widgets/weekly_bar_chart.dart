@@ -8,7 +8,7 @@ import '../providers/transaction_provider.dart';
 class WeeklyIncomeExpenseBarChart extends StatelessWidget {
   final DateTime anchor;
   WeeklyIncomeExpenseBarChart({super.key, DateTime? anchor})
-      : anchor = anchor ?? DateTime.now();
+    : anchor = anchor ?? DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +43,11 @@ class WeeklyIncomeExpenseBarChart extends StatelessWidget {
           child: BarChart(
             BarChartData(
               maxY: maxY,
-              gridData: FlGridData(show: true, drawVerticalLine: false, horizontalInterval: maxY / 4),
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: false,
+                horizontalInterval: maxY / 4,
+              ),
               borderData: FlBorderData(show: false),
               barGroups: [
                 for (int i = 0; i < 7; i++)
@@ -51,8 +55,18 @@ class WeeklyIncomeExpenseBarChart extends StatelessWidget {
                     x: i,
                     barsSpace: 6,
                     barRods: [
-                      BarChartRodData(toY: incomes[i], color: Colors.green, width: 10, borderRadius: BorderRadius.circular(2)),
-                      BarChartRodData(toY: expenses[i], color: Colors.red, width: 10, borderRadius: BorderRadius.circular(2)),
+                      BarChartRodData(
+                        toY: incomes[i],
+                        color: Colors.green,
+                        width: 10,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      BarChartRodData(
+                        toY: expenses[i],
+                        color: Colors.red,
+                        width: 10,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ],
                   ),
               ],
@@ -62,7 +76,10 @@ class WeeklyIncomeExpenseBarChart extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 44,
                     interval: maxY / 4,
-                    getTitlesWidget: (value, meta) => Text('₹${value.toStringAsFixed(0)}', style: const TextStyle(fontSize: 10)),
+                    getTitlesWidget: (value, meta) => Text(
+                      '₹${value.toStringAsFixed(0)}',
+                      style: const TextStyle(fontSize: 10),
+                    ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -70,12 +87,19 @@ class WeeklyIncomeExpenseBarChart extends StatelessWidget {
                     showTitles: true,
                     getTitlesWidget: (value, meta) => Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text(_dayLabel(value.toInt()), style: const TextStyle(fontSize: 10)),
+                      child: Text(
+                        _dayLabel(value.toInt()),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
                   ),
                 ),
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
               ),
               barTouchData: BarTouchData(
                 enabled: true,
@@ -163,7 +187,14 @@ class _Legend extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
         const SizedBox(width: 6),
         Text(label, style: const TextStyle(fontSize: 12)),
       ],

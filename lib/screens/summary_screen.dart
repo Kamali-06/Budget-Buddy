@@ -27,7 +27,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<TransactionProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     final thisWeekIncome = provider.incomeForWeek(_anchor);
     final thisWeekExpense = provider.expenseForWeek(_anchor);
     final thisWeekNet = thisWeekIncome - thisWeekExpense;
@@ -43,8 +43,14 @@ class _SummaryScreenState extends State<SummaryScreen> {
     final monday = _anchor.subtract(Duration(days: (_anchor.weekday - 1)));
     final nextMonday = monday.add(const Duration(days: 7));
     final weeklyCategoryExpense = <String, double>{};
-    for (final t in provider.transactions.where((t) => !t.date.isBefore(monday) && t.date.isBefore(nextMonday) && t.amount < 0)) {
-      weeklyCategoryExpense[t.category] = (weeklyCategoryExpense[t.category] ?? 0) + (-t.amount);
+    for (final t in provider.transactions.where(
+      (t) =>
+          !t.date.isBefore(monday) &&
+          t.date.isBefore(nextMonday) &&
+          t.amount < 0,
+    )) {
+      weeklyCategoryExpense[t.category] =
+          (weeklyCategoryExpense[t.category] ?? 0) + (-t.amount);
     }
 
     return Scaffold(
@@ -79,9 +85,15 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: isDark 
-                      ? [const Color(0xFF134e5e), const Color(0xFF71b280)]  // Dark teal to green for dark theme
-                      : [const Color(0xFF4facfe), const Color(0xFF00f2fe)], // Blue gradient for light theme
+                    colors: isDark
+                        ? [
+                            const Color(0xFF134e5e),
+                            const Color(0xFF71b280),
+                          ] // Dark teal to green for dark theme
+                        : [
+                            const Color(0xFF4facfe),
+                            const Color(0xFF00f2fe),
+                          ], // Blue gradient for light theme
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -159,34 +171,54 @@ class _SummaryScreenState extends State<SummaryScreen> {
                                 initialDate: _anchor,
                               );
                               if (picked != null) {
-                                setState(() => _anchor = DateTime(
-                                  picked.year,
-                                  picked.month,
-                                  picked.day,
-                                  _anchor.hour,
-                                  _anchor.minute,
-                                ));
+                                setState(
+                                  () => _anchor = DateTime(
+                                    picked.year,
+                                    picked.month,
+                                    picked.day,
+                                    _anchor.hour,
+                                    _anchor.minute,
+                                  ),
+                                );
                               }
                             },
                           ),
                           IconButton(
                             tooltip: 'Previous week',
                             icon: const Icon(Icons.chevron_left),
-                            onPressed: () => setState(() => _anchor = _anchor.subtract(const Duration(days: 7))),
+                            onPressed: () => setState(
+                              () => _anchor = _anchor.subtract(
+                                const Duration(days: 7),
+                              ),
+                            ),
                           ),
                           IconButton(
                             tooltip: 'Next week',
                             icon: const Icon(Icons.chevron_right),
-                            onPressed: () => setState(() => _anchor = _anchor.add(const Duration(days: 7))),
+                            onPressed: () => setState(
+                              () => _anchor = _anchor.add(
+                                const Duration(days: 7),
+                              ),
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 20),
                       WeeklyIncomeExpenseBarChart(anchor: _anchor),
                       const SizedBox(height: 20),
-                      _WeekRow(title: 'Selected Week', income: thisWeekIncome, expense: thisWeekExpense, net: thisWeekNet),
+                      _WeekRow(
+                        title: 'Selected Week',
+                        income: thisWeekIncome,
+                        expense: thisWeekExpense,
+                        net: thisWeekNet,
+                      ),
                       const SizedBox(height: 12),
-                      _WeekRow(title: 'Previous Week', income: lastWeekIncome, expense: lastWeekExpense, net: lastWeekNet),
+                      _WeekRow(
+                        title: 'Previous Week',
+                        income: lastWeekIncome,
+                        expense: lastWeekExpense,
+                        net: lastWeekNet,
+                      ),
                     ],
                   ),
                 ),
@@ -213,16 +245,29 @@ class _SummaryScreenState extends State<SummaryScreen> {
                     children: [
                       const Text(
                         'Weekly Category Breakdown',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       if (weeklyCategoryExpense.isEmpty)
                         Center(
                           child: Column(
                             children: [
-                              Icon(Icons.pie_chart_outline, size: 64, color: Colors.grey[400]),
+                              Icon(
+                                Icons.pie_chart_outline,
+                                size: 64,
+                                color: Colors.grey[400],
+                              ),
                               const SizedBox(height: 16),
-                              Text('No expenses this week', style: TextStyle(fontSize: 16, color: Colors.grey[600])),
+                              Text(
+                                'No expenses this week',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
                             ],
                           ),
                         )
@@ -254,16 +299,29 @@ class _SummaryScreenState extends State<SummaryScreen> {
                     children: [
                       const Text(
                         'Monthly Category Breakdown',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       if (categories.isEmpty)
                         Center(
                           child: Column(
                             children: [
-                              Icon(Icons.pie_chart_outline, size: 64, color: Colors.grey[400]),
+                              Icon(
+                                Icons.pie_chart_outline,
+                                size: 64,
+                                color: Colors.grey[400],
+                              ),
                               const SizedBox(height: 16),
-                              Text('No expenses this month', style: TextStyle(fontSize: 16, color: Colors.grey[600])),
+                              Text(
+                                'No expenses this month',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
                             ],
                           ),
                         )
@@ -286,7 +344,12 @@ class _WeekRow extends StatelessWidget {
   final double income;
   final double expense;
   final double net;
-  const _WeekRow({required this.title, required this.income, required this.expense, required this.net});
+  const _WeekRow({
+    required this.title,
+    required this.income,
+    required this.expense,
+    required this.net,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -297,15 +360,27 @@ class _WeekRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Net: ₹${net.toStringAsFixed(2)}', style: TextStyle(color: net >= 0 ? Colors.green : Colors.red, fontWeight: FontWeight.bold)),
+            Text(
+              'Net: ₹${net.toStringAsFixed(2)}',
+              style: TextStyle(
+                color: net >= 0 ? Colors.green : Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Income: ₹${income.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green)),
-            Text('Expenses: ₹${expense.toStringAsFixed(2)}', style: const TextStyle(color: Colors.red)),
+            Text(
+              'Income: ₹${income.toStringAsFixed(2)}',
+              style: const TextStyle(color: Colors.green),
+            ),
+            Text(
+              'Expenses: ₹${expense.toStringAsFixed(2)}',
+              style: const TextStyle(color: Colors.red),
+            ),
           ],
         ),
       ],

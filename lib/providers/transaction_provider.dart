@@ -9,7 +9,7 @@ import '../utils/notification_service.dart';
 
 class TransactionProvider with ChangeNotifier {
   TransactionProvider({required TransactionRepository repository})
-      : _repository = repository;
+    : _repository = repository;
 
   final TransactionRepository _repository;
   final _uuid = const Uuid();
@@ -43,7 +43,8 @@ class TransactionProvider with ChangeNotifier {
         note: note,
       );
       await _repository.add(txn);
-      await NotificationService.instance.maybeScheduleDailyWeeklyMonthlySummary();
+      await NotificationService.instance
+          .maybeScheduleDailyWeeklyMonthlySummary();
     } catch (e) {
       // Re-throw the error so it can be caught by the UI
       throw Exception('Failed to add transaction: $e');
@@ -74,10 +75,12 @@ class TransactionProvider with ChangeNotifier {
     final d0 = DateTime(day.year, day.month, day.day);
     final d1 = d0.add(const Duration(days: 1));
     return _transactions
-        .where((t) =>
-            t.amount > 0 &&
-            t.date.isAfter(d0.subtract(const Duration(microseconds: 1))) &&
-            t.date.isBefore(d1))
+        .where(
+          (t) =>
+              t.amount > 0 &&
+              t.date.isAfter(d0.subtract(const Duration(microseconds: 1))) &&
+              t.date.isBefore(d1),
+        )
         .fold(0.0, (sum, t) => sum + t.amount);
   }
 
@@ -85,10 +88,12 @@ class TransactionProvider with ChangeNotifier {
     final d0 = DateTime(day.year, day.month, day.day);
     final d1 = d0.add(const Duration(days: 1));
     final totalNeg = _transactions
-        .where((t) =>
-            t.amount < 0 &&
-            t.date.isAfter(d0.subtract(const Duration(microseconds: 1))) &&
-            t.date.isBefore(d1))
+        .where(
+          (t) =>
+              t.amount < 0 &&
+              t.date.isAfter(d0.subtract(const Duration(microseconds: 1))) &&
+              t.date.isBefore(d1),
+        )
         .fold(0.0, (sum, t) => sum + t.amount);
     return -totalNeg; // return as positive amount spent
   }
@@ -98,8 +103,8 @@ class TransactionProvider with ChangeNotifier {
     final monday = anchor.subtract(Duration(days: (anchor.weekday - 1)));
     final nextMonday = monday.add(const Duration(days: 7));
     return _transactions
-    .where((t) => !t.date.isBefore(monday) && t.date.isBefore(nextMonday))
-    .fold(0.0, (sum, t) => sum + t.amount);
+        .where((t) => !t.date.isBefore(monday) && t.date.isBefore(nextMonday))
+        .fold(0.0, (sum, t) => sum + t.amount);
   }
 
   double totalForMonth(DateTime anchor) {

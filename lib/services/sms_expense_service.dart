@@ -13,10 +13,10 @@ import '../utils/notification_service.dart';
 /// Listens to incoming SMS and auto-creates expense transactions
 class SMSExpenseService {
   SMSExpenseService({required TransactionRepository repository})
-      : _repository = repository;
+    : _repository = repository;
 
   final TransactionRepository _repository;
-  
+
   // Note: We no longer need random UUIDs for SMS-derived transactions
 
   bool _started = false;
@@ -58,7 +58,9 @@ class SMSExpenseService {
       final prefs = await SharedPreferences.getInstance();
       _lastProcessedEpochMs = prefs.getInt(_prefsKeyLastEpoch) ?? 0;
       final ids = prefs.getStringList(_prefsKeySeenIds) ?? const [];
-      _seen..clear()..addAll(ids);
+      _seen
+        ..clear()
+        ..addAll(ids);
     } catch (_) {}
 
     // Start periodic polling (every 30 seconds) to parse latest SMS
@@ -72,7 +74,10 @@ class SMSExpenseService {
         );
         final messages = await PlatformSms.recentSms(count: 30);
         // Process in chronological order
-        final ordered = messages..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)));
+        final ordered = messages
+          ..sort(
+            (a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)),
+          );
         for (final msg in ordered) {
           final date = msg.date ?? DateTime.now();
           if (date.isBefore(since)) continue;
@@ -83,8 +88,9 @@ class SMSExpenseService {
 
           // Determine credit(+ income) vs debit(- expense)
           final upper = body.toUpperCase();
-      final isCredit = RegExp(r'\b(CREDIT|CREDITED|REFUND|NEFT\s*CR|IMPS\s*CR|UPI\s*CREDIT|CR\b)\b')
-              .hasMatch(upper);
+          final isCredit = RegExp(
+            r'\b(CREDIT|CREDITED|REFUND|NEFT\s*CR|IMPS\s*CR|UPI\s*CREDIT|CR\b)\b',
+          ).hasMatch(upper);
           final signedAmount = isCredit ? parsed.amount : -parsed.amount;
           final category = isCredit ? 'Income' : parsed.category;
 
@@ -105,7 +111,9 @@ class SMSExpenseService {
             date: date,
             note: 'Auto from SMS (${msg.address ?? 'BANK'})',
           );
-          await _repository.add(txn); // deterministic id -> overwrite if re-seen, no duplicates
+          await _repository.add(
+            txn,
+          ); // deterministic id -> overwrite if re-seen, no duplicates
           await NotificationService.instance.showNow(
             title: isCredit ? 'Income recorded' : 'Expense recorded',
             body:
@@ -149,11 +157,14 @@ class SMSExpenseService {
     final text = message.toUpperCase();
 
     // Heuristics: detect debit/UPI/spend messages only
-    final isDebit = RegExp(r'\b(DEBIT|DEBITED|SPENT|PURCHASE|PURCHASED|WITHDRAWN|TXN|TRANSACTION)\b')
-        .hasMatch(text);
+    final isDebit = RegExp(
+      r'\b(DEBIT|DEBITED|SPENT|PURCHASE|PURCHASED|WITHDRAWN|TXN|TRANSACTION)\b',
+    ).hasMatch(text);
     final isUpi = RegExp(r'\bUPI\b').hasMatch(text);
     final isCard = RegExp(r'\bCARD\b').hasMatch(text);
-  final isCredit = RegExp(r'\b(CREDIT|CREDITED|REFUND|NEFT\s*CR|IMPS\s*CR|UPI\s*CREDIT|CR\b)\b').hasMatch(text);
+    final isCredit = RegExp(
+      r'\b(CREDIT|CREDITED|REFUND|NEFT\s*CR|IMPS\s*CR|UPI\s*CREDIT|CR\b)\b',
+    ).hasMatch(text);
     // Require a debit-like indicator if UPI or CARD appears
     if (!(isDebit || isUpi || isCard || isCredit)) return null;
 
@@ -168,17 +179,22 @@ class SMSExpenseService {
 
     // Merchant: after "AT" or "TO" or "FROM/FRM" or UPI patterns
     String merchant = 'Merchant';
-    final m1 = RegExp(r'\b(?:AT|TO|FROM|FRM)\s+([A-Z0-9 &\-_.]{2,30})').firstMatch(text);
+    final m1 = RegExp(
+      r'\b(?:AT|TO|FROM|FRM)\s+([A-Z0-9 &\-_.]{2,30})',
+    ).firstMatch(text);
     if (m1 != null) {
       merchant = m1.group(1)!.trim();
     } else {
       // fallback: use tokens after UPI to
-      final m2 = RegExp(r'\bUPI.*?\bTO\s+([A-Z0-9@._\-]{2,30})')
-          .firstMatch(text);
+      final m2 = RegExp(
+        r'\bUPI.*?\bTO\s+([A-Z0-9@._\-]{2,30})',
+      ).firstMatch(text);
       if (m2 != null) {
         merchant = m2.group(1)!.trim();
       } else {
-        final m3 = RegExp(r'\bUPI.*?\bFROM\s+([A-Z0-9@._\-]{2,30})').firstMatch(text);
+        final m3 = RegExp(
+          r'\bUPI.*?\bFROM\s+([A-Z0-9@._\-]{2,30})',
+        ).firstMatch(text);
         if (m3 != null) merchant = m3.group(1)!.trim();
       }
     }
@@ -230,7 +246,11 @@ class SMSExpenseService {
 }
 
 class _Parsed {
-  _Parsed({required this.amount, required this.merchant, required this.category});
+  _Parsed({
+    required this.amount,
+    required this.merchant,
+    required this.category,
+  });
   final double amount;
   final String merchant;
   final String category;

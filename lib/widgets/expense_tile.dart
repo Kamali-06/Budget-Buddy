@@ -15,7 +15,7 @@ class ExpenseTile extends StatelessWidget {
     final isIncome = txn.amount > 0;
     final sign = isIncome ? '+' : '-';
     final color = isIncome ? AppColors.income : AppColors.expense;
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
@@ -45,9 +45,9 @@ class ExpenseTile extends StatelessWidget {
                   height: 50,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: isIncome 
-                        ? [Colors.green.shade400, Colors.green.shade600]
-                        : [Colors.red.shade400, Colors.red.shade600],
+                      colors: isIncome
+                          ? [Colors.green.shade400, Colors.green.shade600]
+                          : [Colors.red.shade400, Colors.red.shade600],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -78,7 +78,10 @@ class ExpenseTile extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: color.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(6),
@@ -157,7 +160,7 @@ class ExpenseTile extends StatelessWidget {
       ),
     );
   }
-  
+
   IconData _getCategoryIcon(String category) {
     switch (category.toLowerCase()) {
       case 'food':

@@ -59,9 +59,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: isDark 
-                      ? [const Color(0xFF667eea), const Color(0xFF764ba2)]
-                      : [const Color(0xFF8360c3), const Color(0xFF2ebf91)],
+                    colors: isDark
+                        ? [const Color(0xFF667eea), const Color(0xFF764ba2)]
+                        : [const Color(0xFF8360c3), const Color(0xFF2ebf91)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -107,11 +107,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outline.withOpacity(0.1),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Theme.of(context).colorScheme.shadow.withOpacity(0.05),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.shadow.withOpacity(0.05),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -125,7 +129,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
@@ -150,10 +156,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         Expanded(
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surfaceVariant.withOpacity(0.3),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outline.withOpacity(0.2),
                               ),
                             ),
                             child: TextField(
@@ -161,7 +171,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                               decoration: InputDecoration(
                                 hintText: 'Enter category name...',
                                 hintStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withOpacity(0.6),
                                 ),
                                 border: InputBorder.none,
                                 contentPadding: const EdgeInsets.all(16),
@@ -177,9 +189,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: isDark 
-                                ? [const Color(0xFF8360c3), const Color(0xFF2ebf91)]
-                                : [const Color(0xFF667eea), const Color(0xFF764ba2)],
+                              colors: isDark
+                                  ? [
+                                      const Color(0xFF8360c3),
+                                      const Color(0xFF2ebf91),
+                                    ]
+                                  : [
+                                      const Color(0xFF667eea),
+                                      const Color(0xFF764ba2),
+                                    ],
                             ),
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -194,8 +212,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
                                 if (mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Category "$value" added successfully'),
-                                      backgroundColor: Theme.of(context).colorScheme.primary,
+                                      content: Text(
+                                        'Category "$value" added successfully',
+                                      ),
+                                      backgroundColor: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                     ),
                                   );
                                 }
@@ -226,11 +248,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outline.withOpacity(0.1),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Theme.of(context).colorScheme.shadow.withOpacity(0.05),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.shadow.withOpacity(0.05),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -244,7 +270,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
@@ -263,9 +291,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         ),
                         const Spacer(),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -292,7 +325,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           context: context,
                           name: name,
                           isDefault: isDefault,
-                          onDelete: () => _showDeleteDialog(context, name, categories),
+                          onDelete: () =>
+                              _showDeleteDialog(context, name, categories),
                         );
                       },
                     ),
@@ -352,7 +386,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 Text(
                   isDefault ? 'Default category' : 'Custom category',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.7),
                     fontSize: 12,
                   ),
                 ),
@@ -409,9 +445,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: const Text('Delete'),
               onPressed: () {
                 provider.removeCategory(categoryName);

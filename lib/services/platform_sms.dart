@@ -9,10 +9,9 @@ class PlatformSms {
   }
 
   static Future<List<SmsEntry>> recentSms({int count = 30}) async {
-    final raw = await _channel.invokeMethod<List<dynamic>>(
-      'recentSms',
-      {'count': count},
-    );
+    final raw = await _channel.invokeMethod<List<dynamic>>('recentSms', {
+      'count': count,
+    });
     final list = (raw ?? [])
         .whereType<Map>()
         .map((m) => SmsEntry.fromMap(Map<String, dynamic>.from(m)))
@@ -30,11 +29,15 @@ class SmsEntry {
   SmsEntry({this.id, this.address, this.body, this.date});
 
   factory SmsEntry.fromMap(Map<String, dynamic> map) => SmsEntry(
-    id: (map['id'] is int) ? map['id'] as int : (map['id'] is num) ? (map['id'] as num).toInt() : null,
-        address: map['address'] as String?,
-        body: map['body'] as String?,
-        date: (map['date'] is int)
-            ? DateTime.fromMillisecondsSinceEpoch(map['date'] as int)
-            : null,
-      );
+    id: (map['id'] is int)
+        ? map['id'] as int
+        : (map['id'] is num)
+        ? (map['id'] as num).toInt()
+        : null,
+    address: map['address'] as String?,
+    body: map['body'] as String?,
+    date: (map['date'] is int)
+        ? DateTime.fromMillisecondsSinceEpoch(map['date'] as int)
+        : null,
+  );
 }

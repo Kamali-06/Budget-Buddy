@@ -14,7 +14,8 @@ class BudgetProvider with ChangeNotifier {
   double get currentMonthBudget => _currentMonthBudget;
 
   // Format key like 2025-10
-  static String keyFor(DateTime dt) => '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+  static String keyFor(DateTime dt) =>
+      '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
 
   Future<void> loadFor(DateTime month) async {
     final prefs = await SharedPreferences.getInstance();
@@ -43,6 +44,9 @@ class BudgetProvider with ChangeNotifier {
         .where((t) => !t.date.isBefore(start) && t.date.isBefore(next))
         .where((t) => t.amount < 0)
         .fold<double>(0, (s, t) => s + (-t.amount));
-    return (_currentMonthBudget - spent).clamp(double.negativeInfinity, double.infinity);
+    return (_currentMonthBudget - spent).clamp(
+      double.negativeInfinity,
+      double.infinity,
+    );
   }
 }
