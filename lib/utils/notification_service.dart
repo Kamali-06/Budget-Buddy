@@ -13,6 +13,8 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+  
+
 
   Future<void> init() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -24,6 +26,34 @@ class NotificationService {
       await ensurePermissions();
     } catch (e, st) {
       developer.log('ensurePermissions failed: $e', name: 'NotificationService', stackTrace: st);
+    }
+
+    // Android-specific: create channels and request exact alarm permission for reliable schedules
+    try {
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImpl != null) {
+        // Create channels up-front (Android 8+)
+        await androidImpl.createNotificationChannel(const AndroidNotificationChannel(
+          'budget_buddy_daily_v2',
+          'Daily Expense Summary',
+          description: 'Daily spending summary notifications',
+          importance: Importance.max,
+        ));
+        await androidImpl.createNotificationChannel(const AndroidNotificationChannel(
+          'budget_buddy_weekly_v2',
+          'Weekly Expense Summary',
+          description: 'Weekly spending summary notifications',
+          importance: Importance.max,
+        ));
+        await androidImpl.createNotificationChannel(const AndroidNotificationChannel(
+          'budget_buddy_monthly_v2',
+          'Monthly Expense Summary',
+          description: 'Monthly spending summary notifications',
+          importance: Importance.max,
+        ));
+      }
+    } catch (e, st) {
+      developer.log('Android channel/exact alarm setup failed: $e', name: 'NotificationService', stackTrace: st);
     }
   }
 
@@ -71,30 +101,64 @@ class NotificationService {
       time.hour,
       time.minute,
     );
+    // If selected time for today already passed (or equals an earlier second), schedule for next day
     if (scheduled.isBefore(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
   // Cancel previous daily schedule to prevent duplicates
     await _plugin.cancel(1);
 
-    await _plugin.zonedSchedule(
-      1,
-      'Daily Expense Summary',
-      'Tap to view today\'s spending details.',
-      scheduled,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'budget_buddy_daily_v2',
-          'Daily Summary',
-          importance: Importance.max,
-          priority: Priority.high,
-          enableVibration: true,
-          playSound: true,
+    try {
+      await _plugin.zonedSchedule(
+        1,
+        '📊 Daily Expense Summary - ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+        'Your daily spending report is ready! Check today\'s expenses, income, and budget status. 💰',
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'budget_buddy_daily_v2',
+            'Daily Expense Summary',
+            importance: Importance.max,
+            priority: Priority.high,
+            enableVibration: true,
+            playSound: true,
+            channelDescription: 'Daily spending summary notifications',
+            styleInformation: BigTextStyleInformation(''),
+          ),
         ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.alarmClock,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+        // Try alarmClock first for broad reliability
+        androidScheduleMode: AndroidScheduleMode.alarmClock,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    } catch (e, st) {
+      developer.log('Daily schedule alarmClock failed, retrying with exactAllowWhileIdle: $e', name: 'NotificationService', stackTrace: st);
+      await _plugin.zonedSchedule(
+        1,
+        '📊 Daily Expense Summary - ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+        'Your daily spending report is ready! Check today\'s expenses, income, and budget status. 💰',
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'budget_buddy_daily_v2',
+            'Daily Expense Summary',
+            importance: Importance.max,
+            priority: Priority.high,
+            enableVibration: true,
+            playSound: true,
+            channelDescription: 'Daily spending summary notifications',
+            styleInformation: BigTextStyleInformation(''),
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    }
+
+    // Debug: log pending notifications
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      developer.log('Pending after DAILY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}', name: 'NotificationService');
+    } catch (_) {}
 
     // Persist selected time so we can restore on startup
     final prefs = await SharedPreferences.getInstance();
@@ -125,24 +189,54 @@ class NotificationService {
     // Cancel previous weekly schedule to prevent duplicates
     await _plugin.cancel(2);
 
-    await _plugin.zonedSchedule(
-      2,
-      'Weekly Expense Summary',
-      'Tap to compare with last week.',
-      scheduled,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'budget_buddy_weekly_v2',
-          'Weekly Summary',
-          importance: Importance.max,
-          priority: Priority.high,
-          enableVibration: true,
-          playSound: true,
+    try {
+      await _plugin.zonedSchedule(
+        2,
+        '📈 Weekly Expense Summary - Sunday ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+        'Your weekly spending analysis is here! Review 7 days of expenses, compare with previous weeks, and track your budget progress. 📊',
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'budget_buddy_weekly_v2',
+            'Weekly Expense Summary',
+            importance: Importance.max,
+            priority: Priority.high,
+            enableVibration: true,
+            playSound: true,
+            channelDescription: 'Weekly spending summary notifications',
+            styleInformation: BigTextStyleInformation(''),
+          ),
         ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.alarmClock,
-      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-    );
+        androidScheduleMode: AndroidScheduleMode.alarmClock,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+    } catch (e, st) {
+      developer.log('Weekly schedule alarmClock failed, retrying with exactAllowWhileIdle: $e', name: 'NotificationService', stackTrace: st);
+      await _plugin.zonedSchedule(
+        2,
+        '📈 Weekly Expense Summary - Sunday ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+        'Your weekly spending analysis is here! Review 7 days of expenses, compare with previous weeks, and track your budget progress. 📊',
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'budget_buddy_weekly_v2',
+            'Weekly Expense Summary',
+            importance: Importance.max,
+            priority: Priority.high,
+            enableVibration: true,
+            playSound: true,
+            channelDescription: 'Weekly spending summary notifications',
+            styleInformation: BigTextStyleInformation(''),
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+    }
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      developer.log('Pending after WEEKLY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}', name: 'NotificationService');
+    } catch (_) {}
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('notif_weekly_weekday', weekday);
@@ -181,24 +275,54 @@ class NotificationService {
     // Cancel previous monthly schedule to prevent duplicates
     await _plugin.cancel(3);
 
-    await _plugin.zonedSchedule(
-      3,
-      'Monthly Expense Summary',
-      'Tap to view this month vs last month.',
-      scheduled,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'budget_buddy_monthly_v2',
-          'Monthly Summary',
-          importance: Importance.max,
-          priority: Priority.high,
-          enableVibration: true,
-          playSound: true,
+    try {
+      await _plugin.zonedSchedule(
+        3,
+        '📅 Monthly Expense Summary - 1st ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+        'Your complete monthly financial overview is ready! Check total expenses, income, budget performance, and category breakdown for the entire month. 🏆',
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'budget_buddy_monthly_v2',
+            'Monthly Expense Summary',
+            importance: Importance.max,
+            priority: Priority.high,
+            enableVibration: true,
+            playSound: true,
+            channelDescription: 'Monthly spending summary notifications',
+            styleInformation: BigTextStyleInformation(''),
+          ),
         ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.alarmClock,
-      matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
-    );
+        androidScheduleMode: AndroidScheduleMode.alarmClock,
+        matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+      );
+    } catch (e, st) {
+      developer.log('Monthly schedule alarmClock failed, retrying with exactAllowWhileIdle: $e', name: 'NotificationService', stackTrace: st);
+      await _plugin.zonedSchedule(
+        3,
+        '📅 Monthly Expense Summary - 1st ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+        'Your complete monthly financial overview is ready! Check total expenses, income, budget performance, and category breakdown for the entire month. 🏆',
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'budget_buddy_monthly_v2',
+            'Monthly Expense Summary',
+            importance: Importance.max,
+            priority: Priority.high,
+            enableVibration: true,
+            playSound: true,
+            channelDescription: 'Monthly spending summary notifications',
+            styleInformation: BigTextStyleInformation(''),
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+      );
+    }
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      developer.log('Pending after MONTHLY schedule: ${pending.map((e) => '${e.id}:${e.title}').join(', ')}', name: 'NotificationService');
+    } catch (_) {}
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('notif_monthly_day', day);

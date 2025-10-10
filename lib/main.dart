@@ -23,6 +23,7 @@ import 'screens/settings_screen.dart';
 import 'services/firestore_service.dart';
 import 'services/transaction_repository.dart';
 import 'services/sms_expense_service.dart';
+import 'utils/slide_route.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -104,12 +105,21 @@ class BudgetBuddyApp extends StatelessWidget {
         textTheme: GoogleFonts.poppinsTextTheme(ThemeData.dark().textTheme),
       ),
       initialRoute: HomeScreen.route,
-      routes: {
-        HomeScreen.route: (_) => const HomeScreen(),
-        AddExpenseScreen.route: (_) => const AddExpenseScreen(),
-        SummaryScreen.route: (_) => const SummaryScreen(),
-        CategoryScreen.route: (_) => const CategoryScreen(),
-        SettingsScreen.route: (_) => const SettingsScreen(),
+      onGenerateRoute: (settings) {
+        switch (settings.name) {
+          case HomeScreen.route:
+            return SlideRightRoute(page: const HomeScreen());
+          case AddExpenseScreen.route:
+            return SlideRightRoute(page: const AddExpenseScreen());
+          case SummaryScreen.route:
+            return SlideRightRoute(page: const SummaryScreen());
+          case CategoryScreen.route:
+            return SlideRightRoute(page: const CategoryScreen());
+          case SettingsScreen.route:
+            return SlideRightRoute(page: const SettingsScreen());
+          default:
+            return SlideRightRoute(page: const HomeScreen());
+        }
       },
     );
   }

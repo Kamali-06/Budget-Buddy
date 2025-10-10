@@ -33,16 +33,21 @@ class TransactionProvider with ChangeNotifier {
     required DateTime date,
     String? note,
   }) async {
-    final txn = TransactionModel(
-      id: _uuid.v4(),
-      title: title,
-      amount: amount,
-      category: category,
-      date: date,
-      note: note,
-    );
-    await _repository.add(txn);
-    await NotificationService.instance.maybeScheduleDailyWeeklyMonthlySummary();
+    try {
+      final txn = TransactionModel(
+        id: _uuid.v4(),
+        title: title,
+        amount: amount,
+        category: category,
+        date: date,
+        note: note,
+      );
+      await _repository.add(txn);
+      await NotificationService.instance.maybeScheduleDailyWeeklyMonthlySummary();
+    } catch (e) {
+      // Re-throw the error so it can be caught by the UI
+      throw Exception('Failed to add transaction: $e');
+    }
   }
 
   Future<void> removeTransaction(String id) async {

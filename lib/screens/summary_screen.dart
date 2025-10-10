@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/transaction_provider.dart';
@@ -24,6 +26,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TransactionProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     final thisWeekIncome = provider.incomeForWeek(_anchor);
     final thisWeekExpense = provider.expenseForWeek(_anchor);
     final thisWeekNet = thisWeekIncome - thisWeekExpense;
@@ -44,74 +48,234 @@ class _SummaryScreenState extends State<SummaryScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Summary')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Row(
+      backgroundColor: Theme.of(context).colorScheme.background,
+      appBar: AppBar(
+        title: const Text(
+          'Summary',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        leading: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceVariant,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.arrow_back, size: 20),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: Text('Week: Income vs Expenses', style: TextStyle(fontWeight: FontWeight.bold)),
+              // Header Card
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: isDark 
+                      ? [const Color(0xFF134e5e), const Color(0xFF71b280)]  // Dark teal to green for dark theme
+                      : [const Color(0xFF4facfe), const Color(0xFF00f2fe)], // Blue gradient for light theme
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.analytics_outlined,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Financial Summary',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Track your spending patterns and trends',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.8),
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              IconButton(
-                tooltip: 'Pick a date',
-                icon: const Icon(Icons.calendar_today),
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                    initialDate: _anchor,
-                  );
-                  if (picked != null) {
-                    setState(() => _anchor = DateTime(
-                      picked.year,
-                      picked.month,
-                      picked.day,
-                      _anchor.hour,
-                      _anchor.minute,
-                    ));
-                  }
-                },
+              const SizedBox(height: 24),
+
+              // Weekly Analysis Card
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Weekly Analysis',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Pick a date',
+                            icon: const Icon(Icons.calendar_today),
+                            onPressed: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime(2100),
+                                initialDate: _anchor,
+                              );
+                              if (picked != null) {
+                                setState(() => _anchor = DateTime(
+                                  picked.year,
+                                  picked.month,
+                                  picked.day,
+                                  _anchor.hour,
+                                  _anchor.minute,
+                                ));
+                              }
+                            },
+                          ),
+                          IconButton(
+                            tooltip: 'Previous week',
+                            icon: const Icon(Icons.chevron_left),
+                            onPressed: () => setState(() => _anchor = _anchor.subtract(const Duration(days: 7))),
+                          ),
+                          IconButton(
+                            tooltip: 'Next week',
+                            icon: const Icon(Icons.chevron_right),
+                            onPressed: () => setState(() => _anchor = _anchor.add(const Duration(days: 7))),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      WeeklyIncomeExpenseBarChart(anchor: _anchor),
+                      const SizedBox(height: 20),
+                      _WeekRow(title: 'Selected Week', income: thisWeekIncome, expense: thisWeekExpense, net: thisWeekNet),
+                      const SizedBox(height: 12),
+                      _WeekRow(title: 'Previous Week', income: lastWeekIncome, expense: lastWeekExpense, net: lastWeekNet),
+                    ],
+                  ),
+                ),
               ),
-              IconButton(
-                tooltip: 'Previous week',
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () => setState(() => _anchor = _anchor.subtract(const Duration(days: 7))),
+              const SizedBox(height: 20),
+
+              // Weekly Category Breakdown
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Weekly Category Breakdown',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      ),
+                      const SizedBox(height: 16),
+                      if (weeklyCategoryExpense.isEmpty)
+                        Center(
+                          child: Column(
+                            children: [
+                              Icon(Icons.pie_chart_outline, size: 64, color: Colors.grey[400]),
+                              const SizedBox(height: 16),
+                              Text('No expenses this week', style: TextStyle(fontSize: 16, color: Colors.grey[600])),
+                            ],
+                          ),
+                        )
+                      else
+                        BudgetPieChart(data: weeklyCategoryExpense),
+                    ],
+                  ),
+                ),
               ),
-              IconButton(
-                tooltip: 'Next week',
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () => setState(() => _anchor = _anchor.add(const Duration(days: 7))),
+              const SizedBox(height: 20),
+
+              // Monthly Category Breakdown
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Monthly Category Breakdown',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      ),
+                      const SizedBox(height: 16),
+                      if (categories.isEmpty)
+                        Center(
+                          child: Column(
+                            children: [
+                              Icon(Icons.pie_chart_outline, size: 64, color: Colors.grey[400]),
+                              const SizedBox(height: 16),
+                              Text('No expenses this month', style: TextStyle(fontSize: 16, color: Colors.grey[600])),
+                            ],
+                          ),
+                        )
+                      else
+                        BudgetPieChart(data: categories),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          WeeklyIncomeExpenseBarChart(anchor: _anchor),
-          const Divider(height: 32),
-          _WeekRow(title: 'Selected Week', income: thisWeekIncome, expense: thisWeekExpense, net: thisWeekNet),
-          const SizedBox(height: 8),
-          _WeekRow(title: 'Last Week', income: lastWeekIncome, expense: lastWeekExpense, net: lastWeekNet),
-          const Divider(height: 32),
-          const Text('Selected Week - Expenses by Category', style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          if (weeklyCategoryExpense.isEmpty)
-            const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No expenses this week')))
-          else
-            BudgetPieChart(data: weeklyCategoryExpense),
-          const Divider(height: 32),
-          const Text('This Month Expenses by Category', style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          if (categories.isEmpty)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('No data yet'),
-              ),
-            )
-          else
-            BudgetPieChart(data: categories),
-        ],
+        ),
       ),
     );
   }

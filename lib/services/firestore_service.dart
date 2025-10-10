@@ -31,7 +31,11 @@ class FirestoreTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> add(TransactionModel transaction) async {
-    await _collection.doc(transaction.id).set(transaction.toMap());
+    try {
+      await _collection.doc(transaction.id).set(transaction.toMap());
+    } catch (e) {
+      throw Exception('Failed to save transaction to Firestore: $e');
+    }
   }
 
   @override
